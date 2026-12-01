@@ -28,6 +28,10 @@ add_executable(mjavascript src/main.cpp)
 target_link_libraries(mjavascript PRIVATE mjavascript_lib)
 
 if(EMSCRIPTEN)
+    # The prompt catches the interpreter's exceptions, which Emscripten
+    # does not do by default
+    target_compile_options(mjavascript_lib PUBLIC -fexceptions)
+    target_link_options(mjavascript PRIVATE -fexceptions)
     target_link_options(mjavascript PRIVATE
         -sALLOW_MEMORY_GROWTH=1
         -sASYNCIFY
