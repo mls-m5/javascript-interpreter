@@ -4,3 +4,4 @@
 *.project
 mjavascript
 .settings/
+build*/
