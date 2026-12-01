@@ -38,7 +38,6 @@ use another Emscripten shell page.
   through a reference) as a constant, so those are now `AstUnit::Word`, and
   the lexer looked up the character type with a signed `char`, which read
   outside its table for non-ASCII letters (the "då" in the lexer test).
-- Web: the prompt reads its lines through Emscripten's default standard
-  input, which in a browser is a `prompt()` dialog per line; cancelling the
-  dialog ends the input. There is no file to run in the web build. Not
-  tested in a browser yet.
+- Web: the prompt reads its lines from the page (the input line of the
+  gallery's shell through `Module.readLine()`, or a `prompt()` dialog
+  without it, with Asyncify). There is no file to run in the web build.

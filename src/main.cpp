@@ -4,6 +4,18 @@
 //#include <sstream>
 #include <fstream>
 #include "compiler.h"
+#include <cstdlib>
+
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+
+// A line typed on the page: Module.readLine() of the gallery's shell, or a
+// prompt() dialog without it. Null when the input ends. Free the result.
+EM_ASYNC_JS(char *, webReadLine, (), {
+	var line = Module.readLine ? await Module.readLine() : prompt('');
+	return line === null ? 0 : stringToNewUTF8(line);
+});
+#endif
 
 using namespace std;
 
@@ -64,11 +76,22 @@ int main(int argc, char const *argv[])
 
 	vector<StatementPointer> statements;
 
+#ifdef __EMSCRIPTEN__
+	while (true) {
+		// The page shows the typed line itself, so there is no ">> "
+		char *text = webReadLine();
+		if (!text) {
+			break;
+		}
+		string line = text;
+		free(text);
+#else
 	while (!cin.eof()) {
 		cout << ">> ";
 		cout.flush();
 		string line;
 		getline(cin, line);
+#endif
 		if (handleErrors) {
 			try {
 				auto statement = Compiler::compile(line);

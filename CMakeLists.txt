@@ -28,7 +28,10 @@ add_executable(mjavascript src/main.cpp)
 target_link_libraries(mjavascript PRIVATE mjavascript_lib)
 
 if(EMSCRIPTEN)
-    target_link_options(mjavascript PRIVATE -sALLOW_MEMORY_GROWTH=1)
+    target_link_options(mjavascript PRIVATE
+        -sALLOW_MEMORY_GROWTH=1
+        -sASYNCIFY
+        "-sEXPORTED_RUNTIME_METHODS=[\"stringToNewUTF8\"]")
     if(WEB_SHELL_FILE)
         target_link_options(mjavascript PRIVATE --shell-file ${WEB_SHELL_FILE})
     endif()
