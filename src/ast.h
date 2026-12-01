@@ -128,16 +128,16 @@ public:
 
 	AstUnit(Token &token): token(token) {
 		switch (token.type) {
-		case token.Word:
+		case Token::Word:
 			type = Word;
 		break;
-		case token.StringLiteral:
+		case Token::StringLiteral:
 			type = String;
 		break;
-		case token.Paranthesis:
+		case Token::Paranthesis:
 			type = Parenthesis;
 		return;
-		case token.Number:
+		case Token::Number:
 			type = Number;
 		return;
 		}

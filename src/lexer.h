@@ -35,12 +35,12 @@ public:
 	};
 
 	CharacterType getCharType(char c) {
-		return charTypes[c];
+		return charTypes[(unsigned char) c];
 	}
 
 	void setCharacterType(std::string characters, CharacterType type){
 		for (int i = 0; i < characters.size(); ++i) {
-			charTypes[characters[i]] = type;
+			charTypes[(unsigned char) characters[i]] = type;
 		}
 	}
 
@@ -238,7 +238,7 @@ public:
 		return returnValue;
 	}
 
-	std::array<CharacterType, 255> charTypes;
+	std::array<CharacterType, 256> charTypes;
 };
 
 

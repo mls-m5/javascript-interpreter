@@ -112,13 +112,13 @@ static shared_ptr<vector<Token>> getNamesFromArgumentList(AstUnit *arguments) {
 StatementPointer Compiler::compile(AstUnit& unit, bool allowNull) {
 	Statement* statement = nullptr;
 	switch (unit.type) {
-	case unit.Word:
+	case AstUnit::Word:
 		statement = new LiteralStatement(unit.token);
 		break;
-	case unit.GenericGroup:
-	case unit.Condition:
-	case unit.Statement:
-	case unit.Braces: {
+	case AstUnit::GenericGroup:
+	case AstUnit::Condition:
+	case AstUnit::Statement:
+	case AstUnit::Braces: {
 		if (unit.type != unit.Braces && unit.children.size() == 1) {
 			//A condition or a single statement
 			return compile(unit[0]);
@@ -159,7 +159,7 @@ StatementPointer Compiler::compile(AstUnit& unit, bool allowNull) {
 		}
 	}
 		break;
-	case unit.Array: {
+	case AstUnit::Array: {
 		auto brackets = unit.getByType(unit.ArrayBrackets);
 		brackets->groupUnit();
 		vector<StatementPointer> elements;
@@ -176,19 +176,19 @@ StatementPointer Compiler::compile(AstUnit& unit, bool allowNull) {
 		statement = new ArrayDefinition(elements);
 		break;
 	}
-	case unit.String:
+	case AstUnit::String:
 		statement = new StringLiteralStatement(unit.token);
 		break;
-	case unit.Number:
+	case AstUnit::Number:
 		statement = new NumberLiteralStatement(unit.token);
 		break;
-	case unit.Boolean:
+	case AstUnit::Boolean:
 		statement = new BooleanLiteralStatement(unit.token);
 		break;
-	case unit.This:
+	case AstUnit::This:
 		statement = new ThisStatement;
 		break;
-	case unit.PropertyAssignment:
+	case AstUnit::PropertyAssignment:
 	{
 		if (unit.empty()) {
 			throw CompilationException(unit.createToken(), "error with property assignment");
@@ -230,9 +230,9 @@ StatementPointer Compiler::compile(AstUnit& unit, bool allowNull) {
 		return StatementPointer(new PropertyAssignment(object, member, value));
 	}
 
-	case unit.NewTarget:
+	case AstUnit::NewTarget:
 		return StatementPointer(new NewTargetStatement);
-	case unit.PropertyAccessor: {
+	case AstUnit::PropertyAccessor: {
 		if (unit.size() == 3) {
 			return createBinaryStatement(unit);
 		}
@@ -245,18 +245,18 @@ StatementPointer Compiler::compile(AstUnit& unit, bool allowNull) {
 		}
 	}
 	break;
-	case unit.BinaryStatement:
-	case unit.Assignment:
+	case AstUnit::BinaryStatement:
+	case AstUnit::Assignment:
 		return createBinaryStatement(unit);
-	case unit.PrefixStatement:
+	case AstUnit::PrefixStatement:
 		return createPrefixStatement(unit);
-	case unit.PostfixStatement: {
+	case AstUnit::PostfixStatement: {
 		if (unit.size() != 2) {
 			throw CompilationException(unit.createToken(), "postfix statement is of wrong format");
 		}
 		throw CompilationException(unit.createToken(), "postfix not implemented");
 	}
-	case unit.NewStatement: {
+	case AstUnit::NewStatement: {
 		auto identifier = compile(unit[1]);
 		StatementPointer arguments;
 		if (auto argumentUnit = unit.getByType(unit.Arguments)) {
@@ -265,7 +265,7 @@ StatementPointer Compiler::compile(AstUnit& unit, bool allowNull) {
 		statement = new NewStatement(identifier, arguments);
 		break;
 	}
-	case unit.Arguments: {
+	case AstUnit::Arguments: {
 		auto s = new ArgumentStatement();
 		if (!unit.empty()) {
 			cumulate(unit[0], s->statements);
@@ -273,7 +273,7 @@ StatementPointer Compiler::compile(AstUnit& unit, bool allowNull) {
 		statement = s;
 	}
 		break;
-	case unit.FunctionCall: {
+	case AstUnit::FunctionCall: {
 		auto fc = new FunctionCall();
 		if (auto name = unit.children[0].get()) {
 			fc->identifier = StatementPointer(compile(*name));
@@ -287,7 +287,7 @@ StatementPointer Compiler::compile(AstUnit& unit, bool allowNull) {
 		statement = fc;
 		break;
 	}
-	case unit.MethodCall: {
+	case AstUnit::MethodCall: {
 		auto object = compile(unit[0][0]);
 		StatementPointer memberFunction;
 		if (unit[0][1].type == unit.Period) {
@@ -305,7 +305,7 @@ StatementPointer Compiler::compile(AstUnit& unit, bool allowNull) {
 		statement = new MethodCall(object, memberFunction, arguments);
 		break;
 	}
-	case unit.Function:
+	case AstUnit::Function:
 	{
 		auto f = new FunctionDeclaration();
 
@@ -330,7 +330,7 @@ StatementPointer Compiler::compile(AstUnit& unit, bool allowNull) {
 		statement = f;
 		break;
 	}
-	case unit.ArrowFunction: {
+	case AstUnit::ArrowFunction: {
 		if (unit.size() != 3) {
 			CompilationException(unit.createToken(), "Wrong format in arrow function");
 		}
@@ -342,11 +342,11 @@ StatementPointer Compiler::compile(AstUnit& unit, bool allowNull) {
 
 		return StatementPointer(new ArrowFunctionDeclaration(argumentList, block, arrowToken.createToken()));
 	}
-	case unit.ReturnStatement: {
+	case AstUnit::ReturnStatement: {
 		statement = new ReturnStatement(compile(unit[1]));
 	}
 	break;
-	case unit.VariableDeclaration: {
+	case AstUnit::VariableDeclaration: {
 		if (auto name = unit.getByType(unit.Name)) {
 			auto vd = new VariableDeclaration(name->token);
 			statement = vd;
@@ -369,10 +369,10 @@ StatementPointer Compiler::compile(AstUnit& unit, bool allowNull) {
 		}
 	}
 		break;
-	case unit.Semicolon:
+	case AstUnit::Semicolon:
 		return StatementPointer(nullptr);
 		break;
-	case unit.IfStatement:
+	case AstUnit::IfStatement:
 	{
 		//Build if-statements
 		auto i = new IfStatement();
@@ -417,7 +417,7 @@ StatementPointer Compiler::compile(AstUnit& unit, bool allowNull) {
 		statement = i;
 	}
 	break;
-	case unit.WhileLoop:
+	case AstUnit::WhileLoop:
 	{
 		auto condition = unit.getByType(unit.Condition);
 		condition->groupUnit();
@@ -429,7 +429,7 @@ StatementPointer Compiler::compile(AstUnit& unit, bool allowNull) {
 		statement = w;
 	}
 	break;
-	case unit.ForLoop:
+	case AstUnit::ForLoop:
 	{
 		auto &argument = unit[1];
 		argument.groupUnit();
